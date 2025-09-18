@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Suki@123
+      POSTGRES_DB: healthdb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql+psycopg2://healthuser:healthpass@db:5432/healthdb
+      FLASK_ENV: development
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./model.joblib:/app/model.joblib  # mount model file
+      - ./backend:/app
+    command: flask run --host=0.0.0.0
+
+  # Optional: frontend if you want to dockerize it too
+  # frontend:
+  #   build: ./frontend
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     - backend
+
+volumes:
+  pgdata:
